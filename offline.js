@@ -66,5 +66,11 @@ window.OfflineQuran = (() => {
   async function remove(){if(!available)return;await caches.delete(AUDIO);}
   async function count(){if(!available)return 0;try{return (await (await getCache(AUDIO)).keys()).length;}catch{return 0;}}
   async function saveText(url,ayahs){const cache=await getCache(TEXT);await cache.put(url,new Response(JSON.stringify({data:{ayahs}}),{headers:{'Content-Type':'application/json'}}));}
-  return {available,init,text,entries,download,cancel:()=>{cancel=true;},remove,count,key,saveText,get ready(){return ready;},get downloading(){return downloading;}};
+  async function readAudio(url,signal){
+    if(available){try{const saved=await (await getCache(AUDIO)).match(key(url));if(saved&&saved.ok&&saved.type!=='opaque')return await saved.arrayBuffer();}catch{}}
+    const response=await fetch(url,{mode:'cors',credentials:'omit',signal});
+    if(!response.ok||response.type==='opaque')throw Error('Audio unavailable');return response.arrayBuffer();
+  }
+  return {available,init,text,entries,download,cancel:()=>{cancel=true;},remove,count,key,saveText,readAudio,get ready(){return ready;},get downloading(){return downloading;}};
 })();
+

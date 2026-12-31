@@ -1,6 +1,6 @@
 'use strict';
-const SHELL='quran-repeat-shell-v2',AUDIO='quran-repeat-audio-v1',TEXT='quran-repeat-text-v1';
-const root=new URL('./',self.registration.scope), shell=['./','./index.html','./app.js','./offline.js','./manifest.json','./icon.svg'].map(p=>new URL(p,root).href);
+const SHELL='quran-repeat-shell-v3',AUDIO='quran-repeat-audio-v1',TEXT='quran-repeat-text-v1';
+const root=new URL('./',self.registration.scope), shell=['./','./index.html','./app.js','./continuous.js','./offline.js','./manifest.json','./icon.svg'].map(p=>new URL(p,root).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(SHELL);await cache.addAll(shell.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('quran-repeat-shell-')&&name!==SHELL)await caches.delete(name);await self.clients.claim();})()));
 // Serve byte ranges from readable complete files, including Safari's initial two-byte probe.
@@ -28,3 +28,4 @@ self.addEventListener('fetch',event=>{
     if(shell.some(p=>new URL(p).pathname===url.pathname))event.respondWith((async()=>{const cache=await caches.open(SHELL);return await cache.match(request,{ignoreSearch:true})||fetch(request);})());
   }
 });
+
